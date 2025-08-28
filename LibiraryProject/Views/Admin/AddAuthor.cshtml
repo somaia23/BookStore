@@ -1,0 +1,90 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "Add Author Page";
+}
+@model Author
+
+<div class="text-center">
+    <div class="form-container">
+        <h2>Add New Author</h2>
+        <form asp-controller="Admin" asp-action="AddAuthor1" method="post">
+            <input asp-for="Name" placeholder="Enter The name of Author" />
+            <span asp-validation-for="Name"></span>
+
+            <button type="submit">ADD</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts
+{
+        <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+        <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+}
+
+<style>
+    body {
+        background: #f8f9fa; /* لون فاتح للخلفية */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .form-container {
+        max-width: 450px;
+        margin: 40px auto;
+        background: #fff;
+        padding: 25px 30px;
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-container h2 {
+        margin-bottom: 20px;
+        font-size: 22px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-container input {
+        width: 100%;
+        padding: 12px 14px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .form-container input:focus {
+        border-color: #007bff;
+        box-shadow: 0px 0px 6px rgba(0, 123, 255, 0.4);
+        outline: none;
+    }
+
+    .form-container span {
+        display: block;
+        margin-top: -10px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: red;
+        text-align: left;
+    }
+
+    .form-container button {
+        width: 100%;
+        padding: 12px;
+        background: #007bff;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .form-container button:hover {
+        background: #0056b3;
+    }
+</style>

@@ -1,0 +1,104 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model LibiraryProject.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4">🧾 Checkout</h2>
+
+    <div class="row">
+        <div class="col-md-7 mb-4">
+            <form asp-action="Index" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input asp-for="CustomerName" class="form-control" />
+                    <span class="text-danger" asp-validation-for="CustomerName"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control" />
+                    <span class="text-danger" asp-validation-for="Email"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phone</label>
+                    <input asp-for="Phone" class="form-control" />
+                    <span class="text-danger" asp-validation-for="Phone"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Address</label>
+                    <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+                    <span class="text-danger" asp-validation-for="Address"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Payment Method</label>
+                    <select asp-for="PaymentMethod" class="form-select">
+                        <option>Cash</option>
+                        <option>Card</option>
+                    </select>
+                    <span class="text-danger" asp-validation-for="PaymentMethod"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    Place Order
+                </button>
+                <a href="/Cart/Index" class="btn btn-outline-secondary ms-2">Back to Cart</a>
+            </form>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <strong>Order Summary</strong>
+                </div>
+                <div class="card-body">
+                    @if (Model.CartLines?.Any() == true)
+                    {
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var line in Model.CartLines)
+                                {
+                                            <tr>
+                                                <td>@line.Title</td>
+                                                <td class="text-center">@line.Quantity</td>
+                                                <td class="text-end">$@line.LineTotal</td>
+                                            </tr>
+                                }
+                                </tbody>
+                            </table>
+                            <hr />
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-bold">Total</span>
+                                <span class="fw-bold">$@Model.Total</span>
+                            </div>
+                    }
+                    else
+                    {
+                            <div class="text-muted">Cart is empty.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

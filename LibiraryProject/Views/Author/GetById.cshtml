@@ -1,0 +1,23 @@
+﻿@model LibiraryProject.ViewModels.Authors.authorWithID
+
+<h1>Author Details</h1>
+
+<div class="author-details">
+    <h2>@Model.Name</h2>
+    <p><strong>ID:</strong> @Model.Id</p>
+
+    <h3>Books</h3>
+    @if (Model.BookTitles.Any())
+    {
+        <ul>
+            @foreach (var title in Model.BookTitles)
+            {
+                <li>@title</li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>This author has no books.</p>
+    }
+</div>

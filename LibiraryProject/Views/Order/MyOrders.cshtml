@@ -1,0 +1,37 @@
+﻿@model List<LibiraryProject.Models.Order>
+
+<h2>My Orders</h2>
+
+@if (Model != null && Model.Any())
+{
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Order Date</th>
+                    <th>Book Title</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var order in Model)
+            {
+                foreach (var item in order.Items)
+                {
+                            <tr>
+                                <td>@order.Id</td>
+                                <td>@order.CreatedAt</td>
+                                <td>@item.Book.Title</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.Book.Price</td>
+                            </tr>
+                }
+            }
+            </tbody>
+        </table>
+}
+else
+{
+        <p>No orders found.</p>
+}

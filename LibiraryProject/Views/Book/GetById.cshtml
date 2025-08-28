@@ -1,0 +1,24 @@
+﻿@model LibiraryProject.ViewModels.Books.BookWithIDViewModel
+
+@{
+    var viewModel = Model;
+}
+
+@if (viewModel.ErrorMessage != null)
+{
+    <div class="alert alert-danger">
+        <h2>@viewModel.Title</h2>
+        <p>@viewModel.ErrorMessage</p>
+    </div>
+}
+else
+{
+    <h1>@viewModel.PageTitle</h1>
+
+    <div class="book-details">
+        <h2>@viewModel.Title</h2>
+        <p><strong>ID:</strong> @viewModel.Id</p>
+        <p><strong>Published Year:</strong> @viewModel.PublishedYear</p>
+        <p><strong>Author:</strong> @viewModel.AuthorName</p>
+    </div>
+}

@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "AddBook Page";
+}
+@model Book
+
+<div class="text-center">
+    <div class="form-container">
+        <h2>Add New Book</h2>
+        <form asp-controller="Admin" asp-action="AddBook" method="post">
+
+            <input asp-for="Title" placeholder="Enter The name of book" />
+            <span asp-validation-for="Title"></span>
+
+            <input asp-for="PublishedYear" placeholder="Enter Publish Year" />
+            <span asp-validation-for="PublishedYear"></span>
+            <input asp-for="AuthorId" placeholder="Enter the Author Id" />
+<span asp-validation-for="AuthorId"></span>
+
+<select asp-for="AuthorId" asp-items="ViewBag.Authors">
+    <option value="">-- Select Author --</option>
+</select>
+<span asp-validation-for="AuthorId"></span>
+          
+            <input asp-for="Price" placeholder="Enter the Price" />
+            <span asp-validation-for="Price"></span>
+
+            <input asp-for="StockQuantity" placeholder="Enter Stock Quantity" />
+            <span asp-validation-for="StockQuantity"></span>
+
+            <select name="CategoryId" asp-items="ViewBag.Categories">
+                <option value="">-- Select Category --</option>
+            </select>
+            <span asp-validation-for="BookCategories"></span>
+
+            <button type="submit">ADD</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts
+{
+        <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+        <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+}
+
+<style>
+    body {
+        background: #f8f9fa; /* لون فاتح للخلفية */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .form-container {
+        max-width: 450px;
+        margin: 40px auto;
+        background: #fff;
+        padding: 25px 30px;
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-container h2 {
+        margin-bottom: 20px;
+        font-size: 22px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-container input, .form-container select {
+        width: 100%;
+        padding: 12px 14px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .form-container input:focus, .form-container select:focus {
+        border-color: #007bff;
+        box-shadow: 0px 0px 6px rgba(0, 123, 255, 0.4);
+        outline: none;
+    }
+
+    .form-container span {
+        display: block;
+        margin-top: -10px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: red;
+        text-align: left;
+    }
+
+    .form-container button {
+        width: 100%;
+        padding: 12px;
+        background: #007bff;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .form-container button:hover {
+        background: #0056b3;
+    }
+</style>

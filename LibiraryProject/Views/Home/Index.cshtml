@@ -1,0 +1,193 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Digital Library - Thousands of Ebooks</title>
+       <link rel="stylesheet" href="~/css/Home.css" />
+
+</head>
+<body>
+    <section class="hero-section">
+        <div class="floating-elements">
+            <div class="floating-book"></div>
+            <div class="floating-book"></div>
+            <div class="floating-book"></div>
+        </div>
+
+        <div class="hero-content">
+            <h1 class="hero-title">Access To Thousands Of Free Ebooks</h1>
+            <p class="hero-subtitle">Download Or Read Online</p>
+
+            <div class="cta-buttons">
+                <a  class="btn btn-primary"  asp-controller="Book"  asp-action="GetAllData">
+                    Get Started
+                </a>
+                <a class="btn btn-secondary" asp-controller="Book" asp-action="GetAllData">
+                    📚 Free ebooks
+                </a>
+                <a class="btn btn-tertiary" asp-controller="Book" asp-action="GetAllData">
+                    📖 Ebooks
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">Why Choose Our Library?</h2>
+            <p class="section-subtitle">Discover a world of knowledge and entertainment with our extensive collection of books</p>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3 class="feature-title">Huge Library</h3>
+                    <p>Thousands of books across all fields and specializations available for free reading and download</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">Fast Access</h3>
+                    <p>Instant download and online reading without waiting or complications</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3 class="feature-title">Advanced Search</h3>
+                    <p>Easily search for books by author, title, or category</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3 class="feature-title">Mobile Friendly</h3>
+                    <p>Read your favorite books on any device, anytime, anywhere</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🆓</div>
+                    <h3 class="feature-title">Completely Free</h3>
+                    <p>All books are available for free with no hidden fees or subscriptions</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🌟</div>
+                    <h3 class="feature-title">High Quality</h3>
+                    <p>Carefully formatted books in high quality to ensure an excellent reading experience</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="container">
+            <h2 class="section-title">Our Library Statistics</h2>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="books-count">50,000+</div>
+                    <div class="stat-label">Available Books</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-number" id="users-count">100,000+</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-number" id="downloads-count">2M+</div>
+                    <div class="stat-label">Downloads</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-number" id="categories-count">25+</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function handleGetStarted() {
+            alert('You will be redirected to the registration page');
+            // In MVC you can use:
+            // window.location.href = '@Url.Action("Register", "Account")';
+        }
+
+        function handleFreeBooks() {
+            alert('You will be redirected to the free books page');
+            // In MVC you can use:
+            // window.location.href = '@Url.Action("FreeBooks", "Books")';
+        }
+
+        function handleEbooks() {
+            alert('You will be redirected to the ebooks page');
+            // In MVC you can use:
+            // window.location.href = '@Url.Action("Ebooks", "Books")';
+        }
+
+        // تأثير العد التصاعدي للإحصائيات
+        function animateCounter(id, target, duration = 2000) {
+            const element = document.getElementById(id);
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+
+                if (id === 'downloads-count') {
+                    element.textContent = Math.floor(current / 1000000) + 'M+';
+                } else if (target >= 1000) {
+                    element.textContent = Math.floor(current / 1000) + 'K+';
+                } else {
+                    element.textContent = Math.floor(current) + '+';
+                }
+            }, 16);
+        }
+
+        // تشغيل الرسوم المتحركة عند التمرير
+        function observeStats() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter('books-count', 50000);
+                        animateCounter('users-count', 100000);
+                        animateCounter('downloads-count', 2000000);
+                        animateCounter('categories-count', 25);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+
+            observer.observe(document.querySelector('.stats-section'));
+        }
+
+        // تشغيل الرسوم المتحركة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            observeStats();
+        });
+
+        // تأثير المرور للبطاقات
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
+@section Scripts 
+{
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+}

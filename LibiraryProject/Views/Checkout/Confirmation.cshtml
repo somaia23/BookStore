@@ -1,0 +1,55 @@
+﻿
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+
+@model Order
+@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="mb-3">✅ Order Confirmed</h2>
+            <p>Order #<strong>@Model.Id</strong> placed on @Model.CreatedAt.</p>
+
+            <h5 class="mt-4">Shipping to:</h5>
+            <p>
+                @Model.CustomerName<br />
+                @Model.Address<br />
+                Phone: @Model.Phone<br />
+                Email: @Model.Email
+            </p>
+
+            <h5 class="mt-4">Items</h5>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-end">Unit</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+               <tbody>
+                    @foreach (var it in Model.Items)
+                    {
+            <tr>
+                <td>@it.Book.Title</td>
+                <td class="text-center">@it.Quantity</td>
+                <td class="text-end">$@it.Book.Price</td>
+                <td class="text-end">$@(it.Book.Price * it.Quantity)</td>
+            </tr>
+                    }
+</tbody>
+
+            </table>
+
+            <div class="d-flex justify-content-end">
+                <h4>Total: $@Model.TotalAmount</h4>
+            </div>
+
+            <a class="btn btn-primary mt-3" href="/Book/Index">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+ 

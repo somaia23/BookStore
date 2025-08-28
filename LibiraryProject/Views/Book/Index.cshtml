@@ -1,0 +1,107 @@
+﻿@model IEnumerable<LibiraryProject.Models.Book>
+
+<div class="container mt-5">
+    <h2 class="mb-4">📚 All Books</h2>
+    <div class="row">
+        @foreach (var book in Model)
+        {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm book-card">
+                        <img src="@Url.Content($"~/images/books/{book.Id}.jpg")"
+                             class="card-img-top"
+                             alt="@book.Title"
+                             style="height:250px; object-fit:contain; width:100%;" />
+
+                        <div class="card-body">
+                            <h5 class="card-title">@book.Title</h5>
+                            <p class="card-text">
+                                <strong>Author:</strong> @book.Author?.Name <br />
+                                <strong>Year:</strong> @book.PublishedYear <br />
+
+                                <strong>Categories:</strong>
+                            @if (book.BookCategories != null)
+                            {
+                                foreach (var bc in book.BookCategories)
+                                {
+                                                <span class="badge bg-info text-dark me-1">@bc.Category?.Name</span>
+                                }
+                            }
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="fs-4 fw-bold text-primary">@book.Price.ToString("C")</span>
+                                </div>
+                                <div>
+                                    <span class="text-muted small">@book.StockQuantity in stock</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center mb-3">
+                                <label for="qty-@book.Id" class="me-2">Quantity:</label>
+                                <div class="input-group">
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" onclick="decreaseQty(@book.Id)">-</button>
+                                    <input type="text" class="form-control text-center form-control-sm" value="1" id="qty-@book.Id" readonly />
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" onclick="increaseQty(@book.Id, @book.StockQuantity)">+</button>
+                                </div>
+                            </div>
+
+                            <a asp-controller="Cart"
+                               asp-action="AddToCart"
+                               asp-route-id="@book.Id"
+                               class="btn w-100 btn-square-blue">
+                                Add To Cart
+                            </a>
+                        </div>
+                    </div>
+                </div>
+        }
+    </div>
+    <a class="btn btn-primary mt-3" href="/Cart/Index">Go To Cart</a>
+</div>
+
+@section Scripts {
+        <script>
+            function increaseQty(id, maxQty) {
+                let input = document.getElementById("qty-" + id);
+                let currentQty = parseInt(input.value);
+                if (currentQty < maxQty) {
+                    input.value = currentQty + 1;
+                }
+            }
+
+            function decreaseQty(id) {
+                let input = document.getElementById("qty-" + id);
+                let currentQty = parseInt(input.value);
+                if (currentQty > 1) {
+                    input.value = currentQty - 1;
+                }
+            }
+        </script>
+        <style>
+            .book-card {
+                transition: transform 0.3s, box-shadow 0.3s;
+            }
+            .book-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+            }
+            .input-group {
+                width: 100px;
+            }
+            .input-group .btn {
+                padding: .25rem .5rem;
+            }
+            .btn-square-blue {
+                border-radius: 0 !important;
+                border: 1px solid #007bff; /* بوردر أزرق */
+                background-color: transparent !important; /* خلفية شفافة */
+                color: #007bff; /* لون النص أزرق */
+                transition: all 0.3s ease; /* إضافة تأثير انتقالي سلس */
+            }
+            .btn-square-blue:hover {
+                background-color: #007bff !important; /* خلفية زرقاء عند الـ hover */
+                color: #fff; /* لون النص أبيض عند الـ hover */
+            }
+        </style>
+}

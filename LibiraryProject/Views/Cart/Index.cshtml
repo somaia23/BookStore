@@ -1,0 +1,726 @@
+﻿@model List<LibiraryProject.Models.Book>
+
+
+
+<div class="container mt-5">
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+    }
+
+    <h2 class="cart-title mb-5">Shopping Cart</h2>
+
+    @if (!Model.Any())
+    {
+            <div class="empty-cart-message">
+                <div class="text-center">
+                    <i class="fas fa-shopping-cart empty-cart-icon"></i>
+                    <h4 class="mt-3">Your cart is empty</h4>
+                    <p class="text-muted">Discover great books and add them to your cart!</p>
+                    <a href="/Book/Index" class="btn btn-primary btn-lg mt-3">
+                        <i class="fas fa-book me-2"></i>Browse Books
+                    </a>
+                </div>
+            </div>
+    }
+    else
+    {
+            <div class="cart-items">
+            @{
+                decimal totalPrice = 0;
+            }
+
+            @foreach (var book in Model)
+            {
+                totalPrice += book.Price;
+                        <div class="cart-item" data-book-id="@book.Id">
+                            <div class="item-image">
+                                <img src="@Url.Content($"~/images/books/{book.Id}.jpg")" 
+                                     alt="@book.Title" 
+                                     onerror="this.src='@Url.Content("~/images/default-book.jpg")'" />
+                            </div>
+
+                            <div class="item-details">
+                                <h5 class="item-title">@book.Title</h5>
+                             
+
+                                <p class="item-price">$@book.Price.ToString("0.00")</p>
+                            </div>
+
+                            <div class="item-quantity">
+                                <label class="quantity-label">Qty:</label>
+                                <div class="quantity-controls">
+                                    <button type="button" class="qty-btn minus-btn" onclick="decreaseCartQty(@book.Id)">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" 
+                                           id="cartQty-@book.Id" 
+                                           class="qty-input" 
+                                           value="1" 
+                                           min="1" 
+                                           data-book-id="@book.Id"
+                                           onchange="updateQuantityOnServer(@book.Id, this.value)" />
+                                    <button type="button" class="qty-btn plus-btn" onclick="increaseCartQty(@book.Id)">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="item-total">
+                                <span class="total-price" 
+                                      id="itemTotal-@book.Id" 
+                                      data-original-price="@book.Price.ToString("0.00")"
+                                      data-book-id="@book.Id">
+                                    $@book.Price.ToString("0.00")
+                                </span>
+                            </div>
+
+                            <div class="item-remove">
+                                <button type="button" class="remove-btn" onclick="removeFromCart(@book.Id)">
+                                    <i class="fas fa-trash-alt"></i>
+                                    <span>Remove</span>
+                                </button>
+                            </div>
+                        </div>
+            }
+            </div>
+
+            <!-- Cart Actions -->
+            <div class="cart-actions">
+                <button type="button" class="clear-cart-btn" onclick="clearCart()">
+                    Clear Cart
+                </button>
+
+                <div class="cart-summary">
+                    <div class="cart-total">
+                        <span class="total-label">Cart Total:</span>
+                        <span class="total-amount" id="grandTotal">$@totalPrice.ToString("0.00")</span>
+                    </div>
+                    <button type="button" class="checkout-btn" onclick="proceedToCheckout()">
+                        Proceed to Checkout
+                    </button>
+                </div>
+            </div>
+    }
+</div>
+
+@section Scripts {
+        <script>
+            // Global variables
+            let isUpdating = false;
+
+            function increaseCartQty(bookId) {
+                if (isUpdating) return;
+
+                const qtyInput = document.getElementById('cartQty-' + bookId);
+                const currentQty = parseInt(qtyInput.value) || 1;
+                const newQty = currentQty + 1;
+
+                qtyInput.value = newQty;
+                updateItemTotal(bookId, newQty);
+                updateGrandTotal();
+                updateQuantityOnServer(bookId, newQty);
+            }
+
+            function decreaseCartQty(bookId) {
+                if (isUpdating) return;
+
+                const qtyInput = document.getElementById('cartQty-' + bookId);
+                const currentQty = parseInt(qtyInput.value) || 1;
+
+                if (currentQty > 1) {
+                    const newQty = currentQty - 1;
+                    qtyInput.value = newQty;
+                    updateItemTotal(bookId, newQty);
+                    updateGrandTotal();
+                    updateQuantityOnServer(bookId, newQty);
+                }
+            }
+
+            function updateItemTotal(bookId, quantity) {
+                const itemTotalElement = document.getElementById('itemTotal-' + bookId);
+                const pricePerItem = parseFloat(itemTotalElement.dataset.originalPrice);
+
+                if (pricePerItem && quantity) {
+                    const newTotal = (pricePerItem * quantity).toFixed(2);
+                    itemTotalElement.textContent = '$' + newTotal;
+                }
+            }
+
+            function updateGrandTotal() {
+                let grandTotal = 0;
+                const qtyInputs = document.querySelectorAll('.qty-input');
+
+                qtyInputs.forEach(input => {
+                    const bookId = input.dataset.bookId;
+                    const quantity = parseInt(input.value) || 1;
+                    const itemTotalElement = document.getElementById('itemTotal-' + bookId);
+                    const pricePerItem = parseFloat(itemTotalElement.dataset.originalPrice);
+
+                    grandTotal += (pricePerItem * quantity);
+                });
+
+                document.getElementById('grandTotal').textContent = '$' + grandTotal.toFixed(2);
+            }
+
+            function updateQuantityOnServer(bookId, quantity) {
+                if (isUpdating) return;
+                isUpdating = true;
+
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                fetch('/Cart/UpdateQuantity', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({
+                        bookId: bookId,
+                        quantity: quantity
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success) {
+                        console.error('Failed to update quantity on server');
+                        // Reload page to sync with server
+                        location.reload();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating quantity:', error);
+                })
+                .finally(() => {
+                    isUpdating = false;
+                });
+            }
+
+            function removeFromCart(bookId) {
+                if (isUpdating) return;
+
+                if (confirm('Are you sure you want to remove this item from your cart?')) {
+                    isUpdating = true;
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                    // Disable the cart item during removal
+                    const cartItem = document.querySelector(`.cart-item[data-book-id="${bookId}"]`);
+                    if (cartItem) {
+                        cartItem.classList.add('removing');
+                    }
+
+                    fetch(`/Cart/RemoveFromCart/${bookId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        }
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            return response.json();
+                        }
+                        throw new Error('Network response was not ok');
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Remove the item from DOM with animation
+                            if (cartItem) {
+                                cartItem.style.animation = 'slideOut 0.3s ease-in-out';
+                                setTimeout(() => {
+                                    cartItem.remove();
+                                    updateGrandTotal();
+                                    checkEmptyCart();
+                                }, 300);
+                            }
+                        } else {
+                            throw new Error('Server returned error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Failed to remove item. Please refresh the page.');
+                        location.reload();
+                    })
+                    .finally(() => {
+                        isUpdating = false;
+                    });
+                }
+            }
+
+            function clearCart() {
+                if (isUpdating) return;
+
+                if (confirm('Are you sure you want to clear your entire cart?')) {
+                    isUpdating = true;
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                    fetch('/Cart/ClearCart', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        }
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            return response.json();
+                        }
+                        throw new Error('Network response was not ok');
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Clear all cart items with staggered animation
+                            const cartItems = document.querySelectorAll('.cart-item');
+                            cartItems.forEach((item, index) => {
+                                setTimeout(() => {
+                                    item.style.animation = 'slideOut 0.3s ease-in-out';
+                                    setTimeout(() => {
+                                        item.remove();
+                                        if (index === cartItems.length - 1) {
+                                            showEmptyCartMessage();
+                                        }
+                                    }, 300);
+                                }, index * 100);
+                            });
+                        } else {
+                            throw new Error('Server returned error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Failed to clear cart. Please refresh the page.');
+                        location.reload();
+                    })
+                    .finally(() => {
+                        isUpdating = false;
+                    });
+                }
+            }
+
+            function checkEmptyCart() {
+                const cartItems = document.querySelectorAll('.cart-item');
+                if (cartItems.length === 0) {
+                    showEmptyCartMessage();
+                }
+            }
+
+            function showEmptyCartMessage() {
+                const cartContainer = document.querySelector('.cart-items');
+                const cartActions = document.querySelector('.cart-actions');
+
+                if (cartContainer) cartContainer.style.display = 'none';
+                if (cartActions) cartActions.style.display = 'none';
+
+                @*// Show empty cart message*@
+                const emptyMessage = `
+                    <div class="empty-cart-message">
+                        <div class="text-center">
+                            <i class="fas fa-shopping-cart empty-cart-icon"></i>
+                            <h4 class="mt-3">Your cart is empty</h4>
+                            <p class="text-muted">Discover great books and add them to your cart!</p>
+                            <a href="/Book/Index" class="btn btn-primary btn-lg mt-3">
+                                <i class="fas fa-book me-2"></i>Browse Books
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                document.querySelector('.container').insertAdjacentHTML('beforeend', emptyMessage);
+            }
+
+            function proceedToCheckout() {
+                if (isUpdating) {
+                    alert('Please wait for the cart to update before proceeding to checkout.');
+                    return;
+                }
+                window.location.href = '/Checkout/Index';
+            }
+
+           @* // Add smooth animations on page load*@
+            document.addEventListener('DOMContentLoaded', function() {
+                const cartItems = document.querySelectorAll('.cart-item');
+                cartItems.forEach((item, index) => {
+                    item.style.animation = `fadeInUp 0.5s ease-out ${index * 0.1}s both`;
+                });
+
+                @* Add event listeners for manual quantity input changes*@
+                const qtyInputs = document.querySelectorAll('.qty-input');
+                qtyInputs.forEach(input => {
+                    input.addEventListener('blur', function() {
+                        const bookId = this.dataset.bookId;
+                        const quantity = parseInt(this.value) || 1;
+                        updateItemTotal(bookId, quantity);
+                        updateGrandTotal();
+                        updateQuantityOnServer(bookId, quantity);
+                    });
+                });
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.target.classList.contains('qty-input') && e.key === 'Enter') {
+                    e.preventDefault();
+                    e.target.blur();
+                }
+            });
+        </script>
+
+        <style>
+            .cart-title {
+                font-size: 2rem;
+                font-weight: 600;
+                color: #2c3e50;
+                margin-bottom: 2rem;
+            }
+
+            .empty-cart-message {
+                text-align: center;
+                padding: 4rem 2rem;
+                background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            }
+
+            .empty-cart-icon {
+                font-size: 4rem;
+                color: #6c757d;
+                opacity: 0.5;
+            }
+
+            .cart-items {
+                background: #ffffff;
+                border-radius: 10px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+                overflow: hidden;
+                margin-bottom: 2rem;
+            }
+
+            .cart-item {
+                display: flex;
+                align-items: center;
+                padding: 1.5rem;
+                border-bottom: 1px solid #f0f0f0;
+                transition: all 0.3s ease;
+                position: relative;
+            }
+
+            .cart-item:hover {
+                background-color: #fafafa;
+                transform: translateX(5px);
+            }
+
+            .cart-item:last-child {
+                border-bottom: none;
+            }
+
+            .cart-item.removing {
+                opacity: 0.5;
+                pointer-events: none;
+            }
+
+            .item-image {
+                flex-shrink: 0;
+                margin-right: 1.5rem;
+            }
+
+            .item-image img {
+                width: 80px;
+                height: 100px;
+                object-fit: cover;
+                border-radius: 8px;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+                transition: transform 0.3s ease;
+            }
+
+            .cart-item:hover .item-image img {
+                transform: scale(1.05);
+            }
+
+            .item-details {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .item-title {
+                font-size: 1.1rem;
+                font-weight: 600;
+                color: #2c3e50;
+                margin: 0 0 0.5rem 0;
+                line-height: 1.3;
+            }
+
+            .item-category {
+                font-size: 0.9rem;
+                color: #6c757d;
+                margin: 0 0 0.5rem 0;
+                text-transform: lowercase;
+            }
+
+            .item-price {
+                font-size: 1rem;
+                font-weight: 600;
+                color: #007bff;
+                margin: 0;
+            }
+
+            .item-quantity {
+                display: flex;
+                align-items: center;
+                margin: 0 2rem;
+            }
+
+            .quantity-label {
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: #495057;
+                margin-right: 1rem;
+                margin-bottom: 0;
+            }
+
+            .quantity-controls {
+                display: flex;
+                align-items: center;
+                border: 1px solid #e0e0e0;
+                border-radius: 6px;
+                overflow: hidden;
+            }
+
+            .qty-btn {
+                background: #f8f9fa;
+                border: none;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                color: #6c757d;
+            }
+
+            .qty-btn:hover {
+                background: #e9ecef;
+                color: #495057;
+            }
+
+            .qty-btn:active {
+                transform: scale(0.95);
+            }
+
+            .qty-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .qty-input {
+                border: none;
+                width: 40px;
+                height: 32px;
+                text-align: center;
+                font-weight: 600;
+                color: #495057;
+                background: #fff;
+            }
+
+            .qty-input:focus {
+                outline: none;
+                background: #f8f9fa;
+            }
+
+            .item-total {
+                margin-right: 2rem;
+                text-align: right;
+            }
+
+            .total-price {
+                font-size: 1.2rem;
+                font-weight: 700;
+                color: #007bff;
+            }
+
+            .item-remove {
+                flex-shrink: 0;
+            }
+
+            .remove-btn {
+                background: #fff;
+                border: 1px solid #dc3545;
+                color: #dc3545;
+                padding: 0.5rem 1rem;
+                border-radius: 6px;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.9rem;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .remove-btn:hover {
+                background: #dc3545;
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+            }
+
+            .remove-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .remove-btn i {
+                font-size: 0.8rem;
+            }
+
+            .cart-actions {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                margin-top: 2rem;
+                padding: 1.5rem 0;
+            }
+
+            .clear-cart-btn {
+                background: #6c757d;
+                color: white;
+                border: none;
+                padding: 0.8rem 1.5rem;
+                border-radius: 6px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .clear-cart-btn:hover {
+                background: #5a6268;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }
+
+            .clear-cart-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .cart-summary {
+                text-align: right;
+            }
+
+            .cart-total {
+                margin-bottom: 1rem;
+            }
+
+            .total-label {
+                font-size: 1.2rem;
+                font-weight: 500;
+                color: #495057;
+                margin-right: 1rem;
+            }
+
+            .total-amount {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: #28a745;
+            }
+
+            .checkout-btn {
+                background: linear-gradient(45deg, #28a745, #20c997);
+                color: white;
+                border: none;
+                padding: 1rem 2rem;
+                border-radius: 8px;
+                font-size: 1.1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .checkout-btn:hover {
+                background: linear-gradient(45deg, #20c997, #28a745);
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+            }
+
+            .checkout-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        
+            @@keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @@keyframes slideOut {
+                from {
+                    opacity: 1;
+                    transform: translateX(0);
+                    max-height: 200px;
+                }
+                to {
+                    opacity: 0;
+                    transform: translateX(-100%);
+                    max-height: 0;
+                    padding: 0;
+                    margin: 0;
+                }
+            }
+
+            @@media (max-width: 768px) {
+                .cart-item {
+                    flex-direction: column;
+                    text-align: center;
+                    padding: 1rem;
+                }
+
+                .item-image {
+                    margin-right: 0;
+                    margin-bottom: 1rem;
+                }
+
+                .item-details {
+                    margin-bottom: 1rem;
+                }
+
+                .item-quantity {
+                    margin: 1rem 0;
+                    justify-content: center;
+                }
+
+                .item-total {
+                    margin-right: 0;
+                    margin-bottom: 1rem;
+                }
+
+                .cart-actions {
+                    flex-direction: column;
+                    gap: 1rem;
+                }
+
+                .cart-summary {
+                    text-align: center;
+                }
+            }
+
+          
+            .loading {
+                opacity: 0.6;
+                pointer-events: none;
+            }
+
+            /* Success States */
+            .cart-item.updated {
+                background-color: #d1f2eb;
+                transition: background-color 0.3s ease;
+            }
+        </style>
+}

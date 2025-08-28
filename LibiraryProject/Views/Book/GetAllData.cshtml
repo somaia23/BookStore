@@ -1,0 +1,127 @@
+﻿@model LibiraryProject.ViewModels.Books.allBooks
+
+
+
+
+
+<div id="booksTable">
+    @await Html.PartialAsync("_BooksPartial", Model.Books)
+</div>
+
+
+@if (User.IsInRole("Admin"))
+{
+        <a class="btn btn-success mb-3" asp-controller="Admin" asp-action="AddBook">➕ Add Book</a>
+}
+@section Scripts {
+   
+     
+            <script>
+                function increaseQty(id, maxQty) {
+                    let input = document.getElementById("qty-" + id);
+                    let currentQty = parseInt(input.value);
+                    if (currentQty < maxQty) {
+                        input.value = currentQty + 1;
+                    }
+                }
+
+                function decreaseQty(id) {
+                    let input = document.getElementById("qty-" + id);
+                    let currentQty = parseInt(input.value);
+                    if (currentQty > 1) {
+                        input.value = currentQty - 1;
+                    }
+                }
+            </script>
+            <style>
+                .book-card {
+                    transition: transform 0.3s, box-shadow 0.3s;
+                }
+                .book-card:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+                }
+                .input-group {
+                    width: 100px;
+                }
+                .input-group .btn {
+                    padding: .25rem .5rem;
+                }
+                .btn-square-blue {
+                    border-radius: 0 !important;
+                    border: 1px solid #007bff; 
+                    background-color: transparent !important; 
+                    color: #007bff; 
+                    transition: all 0.3s ease;
+                }
+                .btn-square-blue:hover {
+                    background-color: #007bff !important; 
+                    color: #fff;
+                }
+                 .btn-xs {
+                  padding: 0.15rem 0.35rem; 
+                  font-size: 1rem;      
+                  border-radius: 3px;
+                 }
+                      .item-remove {
+                    flex-shrink: 0;
+                }
+
+                .remove-btn {
+                    background: #fff;
+                    border: 1px solid #dc3545;
+                    color: #dc3545;
+                    padding: 0.5rem 1rem;
+                    border-radius: 6px;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    font-size: 0.9rem;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                }
+
+                .remove-btn:hover {
+                    background: #dc3545;
+                    color: white;
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+                }
+
+                .remove-btn:disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                }
+
+                .remove-btn i {
+                    font-size: 0.8rem;
+                }
+                    .btn-edit {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.5;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #ffc107; /* لون البوردر أصفر زي الـ warning */
+        border-radius: 0.25rem;
+        color: #ffc107; /* لون النص أصفر */
+        background-color: transparent;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .btn-edit:hover,
+    .btn-edit:focus {
+        color: #fff; /* لون النص أبيض عند الـ hover */
+        background-color: #ffc107; /* لون الخلفية أصفر عند الـ hover */
+        border-color: #ffc107;
+    }
+
+    /* ممكن تضيف أيقونة القلم لو مش موجودة */
+    .fa-pencil-alt {
+        margin-right: 5px;
+    }
+            </style>
+}
